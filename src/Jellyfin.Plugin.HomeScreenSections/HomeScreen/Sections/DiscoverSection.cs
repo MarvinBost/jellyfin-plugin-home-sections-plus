@@ -85,16 +85,9 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
                 client.BaseAddress = baseUri;
                 client.DefaultRequestHeaders.Add("X-Api-Key", HomeScreenSectionsPlugin.Instance.Configuration.JellyseerrApiKey);
 
-                JObject? users = GetResponse(client, $"/api/v1/user?q={Uri.EscapeDataString(user.Username)}", cancellationToken);
-                if (users?["results"] is not JArray usersResults)
+                if (SeerrUserResolver.FindUserId(client, user, cancellationToken) is not int jellyseerrUserId)
                 {
-                    return new QueryResult<BaseItemDto>();
-                }
-
-                JObject? seerrUser = usersResults.OfType<JObject>()
-                    .FirstOrDefault(x => x["jellyfinUsername"]?.Type == JTokenType.String && x.Value<string>("jellyfinUsername") == user.Username);
-                if (!int.TryParse(seerrUser?["id"]?.ToString(), out int jellyseerrUserId) || jellyseerrUserId <= 0)
-                {
+                    m_logger.LogWarning("No Seerr account found for Jellyfin user {UserId}.", user.Id);
                     return new QueryResult<BaseItemDto>();
                 }
 
