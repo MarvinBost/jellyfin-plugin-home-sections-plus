@@ -10,7 +10,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-        <Version>3.1.1.0</Version>
+        <Version>3.1.2.0</Version>
         <RepositoryUrl>https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus</RepositoryUrl>
         <RepositoryType>GitHub</RepositoryType>
     </PropertyGroup>
