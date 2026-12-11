@@ -153,18 +153,26 @@ html[lang^="fr"] .upcomingBookCard:before {
     margin-right: -0.12em;
     font-size: 6em;
     font-size: 62cqw;
+    /* A static heavy system font rather than the theme's (often variable) font: no theme-dependent shapes. */
+    font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: 900;
+    font-style: normal;
     line-height: 1;
-    letter-spacing: -0.06em;
-    color: rgba(10, 10, 20, 0.92);
-    -webkit-text-stroke: 0.025em rgba(255, 255, 255, 0.85);
-    paint-order: stroke fill;
+    letter-spacing: -0.04em;
+    /* Filled with a gradient, no outline: text-stroke draws the overlapping contours of variable fonts as stray lines. */
+    color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0.12) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0;
+    filter: drop-shadow(0.03em 0.03em 0.05em rgba(0, 0, 0, 0.6));
     pointer-events: none;
 }
 
 /* "10" is twice as wide: tighter and a bit smaller, it tucks partly behind its poster like on Netflix. */
 .hss-top-ten > .card:nth-child(10) .cardScalable::before {
-    letter-spacing: -0.14em;
+    letter-spacing: -0.1em;
     font-size: 5em;
     font-size: 52cqw;
 }
