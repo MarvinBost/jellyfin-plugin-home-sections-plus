@@ -7,6 +7,15 @@
     "owner": "MarvinBost",
     "category": "General",
     "imageUrl": "https://raw.githubusercontent.com/MarvinBost/jellyfin-plugin-home-sections-plus/main/src/logo.png",
-    "versions": []
+    "versions": [
+      {
+        "version": "1.0.1.0",
+        "changelog": "Première version : traduction française, bibliothèques masquées respectées, Top 10 et classements du serveur, compatibilité Seerr.",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus/releases/download/v1.0.1.0/HomeScreenSectionsPlus_1.0.1.0.zip",
+        "checksum": "de53ec37f87e600d063e1a61ec149f5e",
+        "timestamp": "2026-12-11T15:25:13Z"
+      }
+    ]
   }
 ]
