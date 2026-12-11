@@ -123,37 +123,48 @@ html[lang^="fr"] .upcomingBookCard:before {
     content: '\00C0  venir';
 }
 
-/* Top 10: big rank numbers behind the posters, Netflix-style. */
+/* Top 10: big rank numbers beside the posters, Netflix-style.
+   The number hangs off the poster itself (.cardScalable), so it lines up with the poster's bottom however many
+   title lines the card has. Sizes follow the card's width (cqw), with em fallbacks for older TV browsers. */
 .hss-top-ten {
     counter-reset: hss-rank;
 }
 
 .hss-top-ten > .card {
     counter-increment: hss-rank;
-    position: relative;
-}
-
-.hss-top-ten > .card::before {
-    content: counter(hss-rank);
-    position: absolute;
-    left: 0;
-    bottom: 0.3em;
-    z-index: 0;
-    font-size: 7em;
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.08em;
-    color: rgba(0, 0, 0, 0.85);
-    -webkit-text-stroke: 0.03em rgba(255, 255, 255, 0.8);
-    pointer-events: none;
+    container-type: inline-size;
 }
 
 .hss-top-ten > .card > .cardBox {
-    position: relative;
-    z-index: 1;
-    margin-left: 2.6em;
+    margin-left: 2.8em !important;
+    margin-left: 30cqw !important;
 }
 
-.layout-tv .hss-top-ten > .card::before {
+.hss-top-ten > .card .cardScalable {
+    position: relative;
+    overflow: visible !important;
+}
+
+.hss-top-ten > .card .cardScalable::before {
+    content: counter(hss-rank);
+    position: absolute;
+    right: 100%;
+    bottom: -0.1em;
+    margin-right: -0.12em;
+    font-size: 6em;
+    font-size: 62cqw;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: rgba(10, 10, 20, 0.92);
+    -webkit-text-stroke: 0.025em rgba(255, 255, 255, 0.85);
+    paint-order: stroke fill;
+    pointer-events: none;
+}
+
+/* "10" is twice as wide: tighter and a bit smaller, it tucks partly behind its poster like on Netflix. */
+.hss-top-ten > .card:nth-child(10) .cardScalable::before {
+    letter-spacing: -0.14em;
     font-size: 5em;
+    font-size: 52cqw;
 }
