@@ -147,6 +147,18 @@ namespace Jellyfin.Plugin.HomeScreenSections.Controllers
             return HomeScreenSectionsPlugin.Instance.Configuration;
         }
         
+        /// <summary>
+        /// The recommended, Netflix-like section order, used by the admin page for new sections and its "Netflix-style
+        /// order" button.
+        /// </summary>
+        [HttpGet("RecommendedLayout")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Authorize(Roles = "Administrator")]
+        public ActionResult<IReadOnlyList<RecommendedLayout.Entry>> GetRecommendedLayout()
+        {
+            return Ok(RecommendedLayout.Entries);
+        }
+
         [HttpPost("BustCache")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Authorize(Roles = "Administrator")]

@@ -262,5 +262,8 @@
   "AdminDesc_TrendingShows": "Un Top 10 façon Netflix des séries, classées selon le nombre de personnes du serveur qui les ont regardées récemment (les derniers jours comptent le plus). Affiché avec de grands numéros.",
   "AdminDesc_MostWatched": "Les films et séries regardés par le plus de personnes sur ce serveur, depuis toujours.",
   "AdminDesc_MostLiked": "Les films et séries les mieux notés, en combinant les notes et favoris des utilisateurs du serveur avec la note publique (TMDB/IMDb).",
-  "AdminDesc_PopularWithOthers": "Ce que les autres utilisateurs du serveur ont regardé ces 30 derniers jours et que cet utilisateur n'a pas encore vu."
+  "AdminDesc_PopularWithOthers": "Ce que les autres utilisateurs du serveur ont regardé ces 30 derniers jours et que cet utilisateur n'a pas encore vu.",
+
+  "AdminApplyRecommendedLayout": "Ordre façon Netflix",
+  "AdminApplyRecommendedLayoutDesc": "Les films d'abord (Top 10 en tête), puis les séries (Top 10 en tête), puis le reste. Ajoute les sections recommandées qui manquent, sans rien retirer. Vérifiez, puis Enregistrez."
 }

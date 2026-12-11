@@ -253,5 +253,8 @@
   "AdminDesc_TrendingShows": "A Netflix-style Top 10 of shows, ranked by how many people on this server watched them recently (the last few days count the most). Shown with big rank numbers.",
   "AdminDesc_MostWatched": "The movies and shows watched by the most people on this server, all time.",
   "AdminDesc_MostLiked": "The best rated movies and shows, mixing this server's users' ratings and favourites with the public rating (TMDB/IMDb).",
-  "AdminDesc_PopularWithOthers": "What the other users of this server watched over the last 30 days and this user hasn't seen yet."
+  "AdminDesc_PopularWithOthers": "What the other users of this server watched over the last 30 days and this user hasn't seen yet.",
+
+  "AdminApplyRecommendedLayout": "Netflix-style order",
+  "AdminApplyRecommendedLayoutDesc": "Movies first (Top 10 leading), then shows (Top 10 leading), then everything else. Adds the recommended sections you don't have yet; nothing is removed. Review, then Save."
 }

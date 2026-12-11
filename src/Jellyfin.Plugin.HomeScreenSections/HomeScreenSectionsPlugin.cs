@@ -38,7 +38,15 @@ namespace Jellyfin.Plugin.HomeScreenSections
             m_applicationPaths = applicationPaths;
             
             homeScreenManager.RegisterBuiltInResultsDelegates();
-        
+
+            // Fresh install: start from the Netflix-like layout instead of an empty home screen. Existing settings
+            // (including those carried over from Home Screen Sections) are left alone.
+            if (Configuration.SectionSettings.Length == 0)
+            {
+                Configuration.SectionSettings = RecommendedLayout.CreateSettings(homeScreenManager.GetSectionTypes());
+                SaveConfiguration();
+            }
+
             string homeScreenSectionsConfigDir = Path.Combine(applicationPaths.PluginConfigurationsPath, "Jellyfin.Plugin.HomeScreenSections");
             if (!Directory.Exists(homeScreenSectionsConfigDir))
             {

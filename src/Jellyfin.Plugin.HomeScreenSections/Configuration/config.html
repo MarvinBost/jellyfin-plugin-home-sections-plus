@@ -354,7 +354,11 @@
                     <button type="button" id="btnAddSection" is="emby-button" class="raised raised-mini emby-button">
                         <span data-i18n="AdminAddSection">Add Section</span>
                     </button>
+                    <button type="button" id="btnApplyRecommendedLayout" is="emby-button" class="raised raised-mini emby-button">
+                        <span data-i18n="AdminApplyRecommendedLayout">Netflix-style order</span>
+                    </button>
                 </div>
+                <div class="fieldDescription" data-i18n="AdminApplyRecommendedLayoutDesc" style="margin-top: -0.5em; margin-bottom: 1em;">Movies first (Top 10 leading), then shows (Top 10 leading), then everything else. Adds the recommended sections you don't have yet; nothing is removed. Review, then Save.</div>
                 <div class="hssTableScroll">
                 <table id="sectionsTable" class="tblConnections" style="width: 100%;">
                     <thead>
@@ -519,6 +523,10 @@
 
             // Removed/never-enabled sections, keyed by SectionId, so their settings survive a save.
             var disabledSections = {};
+            // Netflix-like order from the server (SectionId -> { OrderIndex, Enabled, LowerLimit, UpperLimit }).
+            var recommendedLayout = {};
+            // Every registered section's info, to rebuild the table when the recommended order is applied.
+            var sectionInfosById = {};
 
             function escapeHtml(value) {
                 return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -849,6 +857,60 @@
                 addSectionSetting(entry.sectionConfig, entry.sectionInfo);
                 applyTranslations(document.querySelector('#sectionWrapper tr[data-id=section-config]:last-of-type'));
 
+                refreshAddSectionDropdown();
+                refreshTieGroups();
+            }
+
+            // Reorders the table along the recommended, Netflix-like layout: recommended sections take their place (and the
+            // ones turned on by default are added if missing), the others keep their relative order after them. Nothing
+            // is saved until the admin clicks Save.
+            function applyRecommendedLayout() {
+                if (Object.keys(recommendedLayout).length === 0) {
+                    return;
+                }
+
+                const sectionWrapper = document.querySelector('#sectionWrapper');
+                const rows = Array.from(sectionWrapper.querySelectorAll('tr[data-id=section-config]'));
+                const enabled = rows.map(row => readSectionConfigFromRow(row, true));
+
+                Object.keys(disabledSections).forEach(sectionId => {
+                    const recommended = recommendedLayout[sectionId];
+                    if (recommended && recommended.Enabled) {
+                        const sectionConfig = disabledSections[sectionId].sectionConfig;
+                        sectionConfig.Enabled = true;
+                        enabled.push(sectionConfig);
+                        delete disabledSections[sectionId];
+                    }
+                });
+
+                const lastRecommended = Math.max(...Object.values(recommendedLayout).map(x => x.OrderIndex));
+                let nextOther = lastRecommended;
+                enabled
+                    .sort((a, b) => (Number(a.OrderIndex) || 0) - (Number(b.OrderIndex) || 0))
+                    .forEach(sectionConfig => {
+                        const recommended = recommendedLayout[sectionConfig.SectionId];
+                        const info = sectionInfosById[sectionConfig.SectionId];
+                        if (recommended) {
+                            sectionConfig.OrderIndex = recommended.OrderIndex;
+                            sectionConfig.LowerLimit = recommended.LowerLimit;
+                            sectionConfig.UpperLimit = info ? Math.min(recommended.UpperLimit, info.Limit) : recommended.UpperLimit;
+                        } else {
+                            nextOther += 10;
+                            sectionConfig.OrderIndex = nextOther;
+                        }
+                    });
+
+                sectionWrapper.innerHTML = '';
+                enabled
+                    .sort((a, b) => a.OrderIndex - b.OrderIndex)
+                    .forEach(sectionConfig => {
+                        const info = sectionInfosById[sectionConfig.SectionId];
+                        if (info) {
+                            addSectionSetting(sectionConfig, info);
+                        }
+                    });
+
+                applyTranslations(sectionWrapper);
                 refreshAddSectionDropdown();
                 refreshTieGroups();
             }
@@ -1587,25 +1649,38 @@
                             }
                         }, 500);
 
-                        window.ApiClient.ajax({
+                        const layoutRequest = window.ApiClient.ajax({
+                            url: ApiClient.getUrl('HomeScreen/RecommendedLayout'),
+                            type: 'GET'
+                        }).then(response => response.json()).then(function (entries) {
+                            recommendedLayout = {};
+                            entries.forEach(entry => { recommendedLayout[entry.SectionId] = entry; });
+                        }).catch(e => console.error('Could not load the recommended layout', e));
+
+                        layoutRequest.then(() => window.ApiClient.ajax({
                             url: ApiClient.getUrl('ModularHomeViews/Sections') + '?language=' + encodeURIComponent(uiLanguage),
                             type: 'GET'
-                        }).then(response => response.json()).then(function (json) {
+                        })).then(response => response.json()).then(function (json) {
                             disabledSections = {};
+                            sectionInfosById = {};
 
                             const enabledItems = [];
 
                             json.Items.forEach(sectionType => {
+                                sectionInfosById[sectionType.Section] = sectionType;
+
                                 let sectionConfig = config.SectionSettings.find(s => s.SectionId === sectionType.Section);
                                 if (!sectionConfig) {
+                                    // A section without settings yet (e.g. new in this version) takes its recommended place.
+                                    const recommended = recommendedLayout[sectionType.Section];
                                     sectionConfig = {
                                         SectionId: sectionType.Section,
-                                        Enabled: true,
+                                        Enabled: recommended ? recommended.Enabled : true,
                                         AllowUserOverride: true,
-                                        LowerLimit: 1,
-                                        UpperLimit: sectionType.Limit,
+                                        LowerLimit: recommended ? recommended.LowerLimit : 1,
+                                        UpperLimit: recommended ? Math.min(recommended.UpperLimit, sectionType.Limit) : sectionType.Limit,
                                         ViewMode: sectionType.ViewMode,
-                                        OrderIndex: 999,
+                                        OrderIndex: recommended ? recommended.OrderIndex : 999,
                                         HideWatchedItems: false,
                                         PluginConfigurations: []
                                     };
@@ -1643,6 +1718,7 @@
                 document.querySelector('#btnSaveConfigGlobal').addEventListener("click", saveConfig);
                 document.querySelector('#btnSaveConfigSections').addEventListener("click", saveConfig);
                 document.querySelector('#btnAddSection').addEventListener("click", addSectionFromDropdown);
+                document.querySelector('#btnApplyRecommendedLayout').addEventListener("click", applyRecommendedLayout);
 
                 // Cache bust functionality
                 const btnBustHomeSectionsCache = document.querySelector('#btnBustHomeSectionsCache');
