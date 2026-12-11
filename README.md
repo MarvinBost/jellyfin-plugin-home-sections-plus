@@ -1,45 +1,21 @@
-# Home Screen Sections Plus
-
-Fork de [Home Screen Sections](https://github.com/IAmParadox27/jellyfin-plugin-home-sections) d'IAmParadox27, sous la même licence GPL-3.0. Il remplace l'original : désinstallez Home Screen Sections avant de l'installer. La configuration existante (sections, ordre, réglages) est reprise telle quelle.
-
-## Ce qui change par rapport à l'original
-
-- **Traduction française complète** : titres des sections (Pépites cachées, Terminez ces collections, « Le meilleur des années 1990 », « Plus de HBO »…), page d'administration, descriptions des sections et messages.
-- **Bibliothèques masquées respectées** : une bibliothèque décochée dans le profil (Accueil > « Mes médias » ou « Derniers médias ») disparaît de tout l'écran d'accueil, tuile comprise et dans toutes les sections. Sa propre page n'est pas modifiée.
-- **Nouvelles sections calculées à partir des visionnages de tous les profils du serveur** :
-  - **Top 10 des films / des séries en ce moment** : nombre de personnes ayant regardé sur les 30 derniers jours, la semaine en cours comptant le plus. Affiché avec de grands numéros.
-  - **Les plus regardés** : regardés par le plus de personnes, depuis toujours.
-  - **Les plus appréciés** : notes et favoris des utilisateurs combinés à la note publique (TMDB/IMDb).
-  - **Ce que regardent les autres** : ce que les autres profils ont regardé ces 30 derniers jours et que vous n'avez pas encore vu.
-
-  Ajoutez-les depuis Tableau de bord > Home Screen Sections Plus > Paramètres des sections > « Ajouter une section ».
-
-## Compiler
-
-```powershell
-.\build.ps1                          # Jellyfin 12.2 par défaut
-.\build.ps1 -JellyfinVersion 12.3.0  # autre version du serveur
-```
-
-Le dossier `dist\HomeScreenSectionsPlus_<version>` se copie dans le dossier `plugins` du serveur ; redémarrez ensuite Jellyfin. Les plugins **File Transformation** et **Plugin Pages** restent nécessaires.
-
----
-
-*Documentation de l'original :*
-
-<h1 align="center">Home Screen Sections</h1>
+<h1 align="center">Home Screen Sections Plus</h1>
 <h2 align="center">A Jellyfin Plugin</h2>
 <p align="center">
-	<img alt="Logo" src="https://raw.githubusercontent.com/IAmParadox27/jellyfin-plugin-home-sections/main/src/logo.png" />
+	<img alt="Logo" src="src/logo.png" />
+	<br />
+	<sub>
+		A fork of <a href="https://github.com/IAmParadox27/jellyfin-plugin-home-sections">Home Screen Sections</a> by IAmParadox27, which it replaces.
+		It adds a complete French translation, hides the libraries a user hid from their home screen, and brings server-wide
+		<a href="#whats-new-in-this-fork">Top 10 and ranking sections</a>. The original documentation follows.
+	</sub>
 	<br />
 	<br />
-	<a href="https://github.com/IAmParadox27/jellyfin-plugin-home-sections">
-		<img alt="GPL 3.0 License" src="https://img.shields.io/github/license/IAmParadox27/jellyfin-plugin-home-sections.svg" />
+	<a href="https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus/blob/main/LICENSE">
+		<img alt="GPL 3.0 License" src="https://img.shields.io/github/license/MarvinBost/jellyfin-plugin-home-sections-plus.svg" />
 	</a>
-	<a href="https://github.com/IAmParadox27/jellyfin-plugin-home-sections/releases">
-		<img alt="Current Release" src="https://img.shields.io/github/release/IAmParadox27/jellyfin-plugin-home-sections.svg" />
+	<a href="https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus/releases">
+		<img alt="Current Release" src="https://img.shields.io/github/release/MarvinBost/jellyfin-plugin-home-sections-plus.svg" />
 	</a>
-	<a href='https://ko-fi.com/iamparadox27' target='_blank'><img height='20' style='border:0px;height:20px;' src='https://storage.ko-fi.com/cdn/kofi4.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 </p>
 
 <details>
@@ -119,22 +95,48 @@ The sections that are new for this plugin (and most likely the reason you would 
 	<img src="https://raw.githubusercontent.com/IAmParadox27/jellyfin-plugin-home-sections/refs/heads/main/screenshots/HSS_Showcase.png" alt="Home Screen Sections Showcase" />
 </details>
 
+## What's new in this fork
+
+- **Complete French translation**: every section title (including the Decade and Studio/Network rows, which used to be built as English sentences), the admin page, the section descriptions and the request messages.
+- **Hidden libraries stay hidden**: a library unchecked in the user's profile (Home > "My Media" or "Latest Media") no longer shows anywhere on the home screen, neither as a tile nor inside any section. The library's own page is unchanged.
+- **Seerr support**: Discover, My Requests and the request button work with Seerr as well as Jellyseerr/Overseerr, and find the user's account by their Jellyfin id rather than their exact username.
+- **New sections ranked from how everyone on the server watches**:
+	- **Top 10 Movies / Top 10 Shows Right Now**: how many people watched it over the last 30 days, the current week counting the most. Shown with big rank numbers.
+	- **Most Watched**: watched by the most people, all time.
+	- **Most Loved**: the users' ratings and favourites blended with the public rating (TMDB/IMDb).
+	- **What Others Are Watching**: what the other users watched lately that this user hasn't seen yet.
+
+	These rows respect library access, parental controls and hidden libraries. Add them from Dashboard > Home Screen Sections Plus > Section Settings > "Add Section".
+
 ## Installation
 
 ### Prerequisites
-- This plugin is based on at least Jellyfin Version `10.10.7`, with 10.11.x also officially supported.
+- Jellyfin `12.2`.
 - The following plugins are required to also be installed, please following their installation guides, always install the latest versions for the most stable experience:
   - File Transformation (https://github.com/IAmParadox27/jellyfin-plugin-file-transformation)
   - Plugin Pages (https://github.com/IAmParadox27/jellyfin-plugin-pages)
+- **Uninstall `Home Screen Sections` first**: this fork replaces it. Your section settings are kept.
 
 ### Installation
-1. Add `https://www.iamparadox.dev/jellyfin/plugins/manifest.json` to your plugin repositories.
-2. Install `Home Screen Sections` from the Catalogue.
+1. In Dashboard > Plugins > Repositories, add both repositories (the first one provides File Transformation and Plugin Pages):
+   - `https://www.iamparadox.dev/jellyfin/plugins/manifest.json`
+   - `https://raw.githubusercontent.com/MarvinBost/jellyfin-plugin-home-sections-plus/main/manifest.json`
+2. Install `Home Screen Sections Plus` from the Catalogue.
 3. Restart Jellyfin.
 4. On the user's homepage, open the hamburger menu and you should see a link for settings to "Modular Home". Click this.
 5. At the top there is a button to enable support and it will retrieve all sections that are available on your instance. Select all that apply.
 6. Save the settings. _Please note currently the user is not provided any feedback when the settings are saved_.
 7. Force refresh your webpage (or app) and you should see your new sections instead of the original ones.
+
+<details>
+	<summary><strong>Manual installation, or building it yourself</strong></summary>
+
+Download `HomeScreenSectionsPlus_<version>.zip` from the [releases](https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus/releases), extract it into a `HomeScreenSectionsPlus` folder inside Jellyfin's `plugins` folder, then restart Jellyfin.
+
+To build it (requires the .NET 10 SDK), run `.\build.ps1` on Windows: the plugin folder and its zip, with a `meta.json`, end up in `dist\`. Publishing a release is done by pushing a tag such as `v1.0.2.0`: GitHub Actions tests, builds, attaches the zip to the release and adds the version to `manifest.json`.
+
+</details>
+
 ## Upcoming Features/Known Issues
 If you find an issue with any of the sections or usage of the plugin, please open an issue on GitHub.
 

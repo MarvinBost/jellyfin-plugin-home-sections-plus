@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "7477e456-ea35-4d76-b1df-4b7fd010642f",
+    "name": "Home Screen Sections Plus",
+    "overview": "A Netflix-style home screen, translated, with a Top 10 and server-wide rankings",
+    "description": "Fork of Home Screen Sections: a modular, Netflix-style home screen with a complete French translation, that respects the libraries a user hid from their home screen and adds Top 10, Most Watched, Most Loved and What Others Are Watching sections ranked from the whole server's watching. Replaces Home Screen Sections, uninstall it first. Requires File Transformation and Plugin Pages.",
+    "owner": "MarvinBost",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/MarvinBost/jellyfin-plugin-home-sections-plus/main/src/logo.png",
+    "versions": []
+  }
+]

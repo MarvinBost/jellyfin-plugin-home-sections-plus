@@ -1,0 +1,83 @@
+# Push a tag like v1.0.2.0 to publish a version: tests, builds, attaches the zip to a GitHub release and adds the
+# version to manifest.json, the plugin repository Jellyfin reads. The tag's message becomes the changelog:
+#   git tag -a v1.0.2.0 -m "What changed"
+#   git push origin v1.0.2.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  JELLYFIN_VERSION: '12.2.0'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version and changelog
+        id: meta
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The tag must look like v1.2.3.4, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          CHANGELOG="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/^-----BEGIN PGP/,$d')"
+          [ -n "$CHANGELOG" ] || CHANGELOG="Version $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          { echo 'changelog<<EOF'; echo "$CHANGELOG"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: dotnet test src/Jellyfin.Plugin.HomeScreenSections.Tests -c Release -p:JellyfinVersion=$JELLYFIN_VERSION
+
+      - name: Build
+        run: |
+          dotnet publish src/Jellyfin.Plugin.HomeScreenSections/Jellyfin.Plugin.HomeScreenSections.csproj -c Release -o publish \
+            -p:JellyfinVersion=$JELLYFIN_VERSION -p:Version=${{ steps.meta.outputs.version }}
+          ZIP="HomeScreenSectionsPlus_${{ steps.meta.outputs.version }}.zip"
+          (cd publish && zip -j "../$ZIP" Jellyfin.Plugin.HomeScreenSections.dll Jellyfin.Plugin.HomeScreenSections.pdb Jellyfin.Plugin.HomeScreenSections.deps.json logo.png)
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+          echo "CHECKSUM=$(md5sum "$ZIP" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGELOG: ${{ steps.meta.outputs.changelog }}
+        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --notes "$CHANGELOG"
+
+      - name: Add the version to manifest.json
+        env:
+          CHANGELOG: ${{ steps.meta.outputs.changelog }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          git checkout main
+          git pull --ff-only
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${ZIP}"
+          jq --arg version "$VERSION" \
+             --arg changelog "$CHANGELOG" \
+             --arg abi "${JELLYFIN_VERSION}.0" \
+             --arg url "$URL" \
+             --arg checksum "$CHECKSUM" \
+             --arg timestamp "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+             '.[0].versions = ([{version: $version, changelog: $changelog, targetAbi: $abi, sourceUrl: $url, checksum: $checksum, timestamp: $timestamp}]
+                               + [.[0].versions[] | select(.version != $version)])' \
+             manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "Release $GITHUB_REF_NAME: update manifest.json"
+          git push origin main

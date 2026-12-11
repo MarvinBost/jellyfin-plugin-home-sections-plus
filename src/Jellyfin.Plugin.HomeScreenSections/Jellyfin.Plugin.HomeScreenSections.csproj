@@ -11,7 +11,7 @@
         <Nullable>enable</Nullable>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <Version>1.0.1.0</Version>
-        <RepositoryUrl>https://github.com/IAmParadox27/jellyfin-plugin-home-sections</RepositoryUrl>
+        <RepositoryUrl>https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus</RepositoryUrl>
         <RepositoryType>GitHub</RepositoryType>
     </PropertyGroup>
     
