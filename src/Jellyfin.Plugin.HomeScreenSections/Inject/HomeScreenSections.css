@@ -115,3 +115,45 @@
     display: flex;
     flex-direction: column;
 }
+
+html[lang^="fr"] .upcomingShowCard:before,
+html[lang^="fr"] .upcomingMovieCard:before,
+html[lang^="fr"] .upcomingMusicCard:before,
+html[lang^="fr"] .upcomingBookCard:before {
+    content: '\00C0  venir';
+}
+
+/* Top 10: big rank numbers behind the posters, Netflix-style. */
+.hss-top-ten {
+    counter-reset: hss-rank;
+}
+
+.hss-top-ten > .card {
+    counter-increment: hss-rank;
+    position: relative;
+}
+
+.hss-top-ten > .card::before {
+    content: counter(hss-rank);
+    position: absolute;
+    left: 0;
+    bottom: 0.3em;
+    z-index: 0;
+    font-size: 7em;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.08em;
+    color: rgba(0, 0, 0, 0.85);
+    -webkit-text-stroke: 0.03em rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+}
+
+.hss-top-ten > .card > .cardBox {
+    position: relative;
+    z-index: 1;
+    margin-left: 2.6em;
+}
+
+.layout-tv .hss-top-ten > .card::before {
+    font-size: 5em;
+}

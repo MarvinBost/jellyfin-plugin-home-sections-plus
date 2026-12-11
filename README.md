@@ -1,3 +1,32 @@
+# Home Screen Sections Plus
+
+Fork de [Home Screen Sections](https://github.com/IAmParadox27/jellyfin-plugin-home-sections) d'IAmParadox27, sous la même licence GPL-3.0. Il remplace l'original : désinstallez Home Screen Sections avant de l'installer. La configuration existante (sections, ordre, réglages) est reprise telle quelle.
+
+## Ce qui change par rapport à l'original
+
+- **Traduction française complète** : titres des sections (Pépites cachées, Terminez ces collections, « Le meilleur des années 1990 », « Plus de HBO »…), page d'administration, descriptions des sections et messages.
+- **Bibliothèques masquées respectées** : une bibliothèque décochée dans le profil (Accueil > « Mes médias » ou « Derniers médias ») disparaît de tout l'écran d'accueil, tuile comprise et dans toutes les sections. Sa propre page n'est pas modifiée.
+- **Nouvelles sections calculées à partir des visionnages de tous les profils du serveur** :
+  - **Top 10 des films / des séries en ce moment** : nombre de personnes ayant regardé sur les 30 derniers jours, la semaine en cours comptant le plus. Affiché avec de grands numéros.
+  - **Les plus regardés** : regardés par le plus de personnes, depuis toujours.
+  - **Les plus appréciés** : notes et favoris des utilisateurs combinés à la note publique (TMDB/IMDb).
+  - **Ce que regardent les autres** : ce que les autres profils ont regardé ces 30 derniers jours et que vous n'avez pas encore vu.
+
+  Ajoutez-les depuis Tableau de bord > Home Screen Sections Plus > Paramètres des sections > « Ajouter une section ».
+
+## Compiler
+
+```powershell
+.\build.ps1                          # Jellyfin 12.2 par défaut
+.\build.ps1 -JellyfinVersion 12.3.0  # autre version du serveur
+```
+
+Le dossier `dist\HomeScreenSectionsPlus_<version>` se copie dans le dossier `plugins` du serveur ; redémarrez ensuite Jellyfin. Les plugins **File Transformation** et **Plugin Pages** restent nécessaires.
+
+---
+
+*Documentation de l'original :*
+
 <h1 align="center">Home Screen Sections</h1>
 <h2 align="center">A Jellyfin Plugin</h2>
 <p align="center">

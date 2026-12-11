@@ -5,6 +5,7 @@ using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Latest;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Persons;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.RecentlyAdded;
+using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.ServerStats;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Upcoming;
 using Jellyfin.Plugin.HomeScreenSections.Library;
 using Jellyfin.Plugin.HomeScreenSections.Model.Dto;
@@ -104,6 +105,13 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen
             RegisterResultsDelegate<FinishTheseCollectionsSection>();
 
             //RegisterResultsDelegate<TopTenSection>();
+
+            // Netflix-style rows ranked from how every user of the server watches.
+            RegisterResultsDelegate<TrendingMoviesSection>();
+            RegisterResultsDelegate<TrendingShowsSection>();
+            RegisterResultsDelegate<MostWatchedSection>();
+            RegisterResultsDelegate<MostLikedSection>();
+            RegisterResultsDelegate<PopularWithOthersSection>();
         }
 
         /// <inheritdoc/>
