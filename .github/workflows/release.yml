@@ -1,7 +1,7 @@
-# Push a tag like v1.0.2.0 to publish a version: tests, builds, attaches the zip to a GitHub release and adds the
+# Push a tag like v3.1.1.0 to publish a version: tests, builds, attaches the zip to a GitHub release and adds the
 # version to manifest.json, the plugin repository Jellyfin reads. The tag's message becomes the changelog:
-#   git tag -a v1.0.2.0 -m "What changed"
-#   git push origin v1.0.2.0
+#   git tag -a v3.1.1.0 -m "What changed"
+#   git push origin v3.1.1.0
 name: Release
 
 on:

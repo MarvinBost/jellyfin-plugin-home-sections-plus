@@ -10,7 +10,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-        <Version>1.0.2.0</Version>
+        <Version>3.1.0.0</Version>
         <RepositoryUrl>https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus</RepositoryUrl>
         <RepositoryType>GitHub</RepositoryType>
     </PropertyGroup>
@@ -100,6 +100,25 @@
                 AssemblyAttributes="@(AssemblyAttribute)" />
         <ItemGroup>
             <Compile Include="$(IntermediateOutputPath)AssemblyMetadata.g.cs" />
+        </ItemGroup>
+    </Target>
+    <!-- Jellyfin reads the plugin version from the DLL: it must follow $(Version) (set by the release tag), or the
+         catalogue never offers updates. GenerateAssemblyInfo is off, so the attributes are written here. -->
+    <Target Name="GenerateAssemblyVersion" BeforeTargets="BeforeCompile">
+        <ItemGroup>
+            <AssemblyVersionAttribute Include="System.Reflection.AssemblyVersionAttribute">
+                <_Parameter1>$(Version)</_Parameter1>
+            </AssemblyVersionAttribute>
+            <AssemblyVersionAttribute Include="System.Reflection.AssemblyFileVersionAttribute">
+                <_Parameter1>$(Version)</_Parameter1>
+            </AssemblyVersionAttribute>
+        </ItemGroup>
+        <WriteCodeFragment
+                Language="C#"
+                OutputFile="$(IntermediateOutputPath)AssemblyVersion.g.cs"
+                AssemblyAttributes="@(AssemblyVersionAttribute)" />
+        <ItemGroup>
+            <Compile Include="$(IntermediateOutputPath)AssemblyVersion.g.cs" />
         </ItemGroup>
     </Target>
     <Target Name="GenerateAssemblyMetadata_JellyfinVersion" BeforeTargets="BeforeCompile">
