@@ -17,9 +17,9 @@ namespace Jellyfin.Plugin.HomeScreenSections
     {
         internal IServerConfigurationManager ServerConfigurationManager { get; private set; }
         
-        public override Guid Id => Guid.Parse("b8298e01-2697-407a-b44d-aa8dc795e850");
+        public override Guid Id => Guid.Parse("7477e456-ea35-4d76-b1df-4b7fd010642f");
 
-        public override string Name => "Home Screen Sections";
+        public override string Name => "Home Screen Sections Plus";
 
         public static HomeScreenSectionsPlugin Instance { get; private set; } = null!;
         

@@ -7,6 +7,8 @@ using Jellyfin.Plugin.HomeScreenSections.Helpers;
 using Jellyfin.Plugin.HomeScreenSections.Library;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Configuration;
+using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Dto;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.HomeScreenSections.Services
@@ -18,11 +20,16 @@ namespace Jellyfin.Plugin.HomeScreenSections.Services
         private readonly ILogger<HomeScreenSectionsPlugin> m_logger;
         private readonly ITranslationManager m_translationManager;
         private readonly UserSectionsDataCache m_dataCache;
-    
+        private readonly IUserManager m_userManager;
+        private readonly ILibraryManager m_libraryManager;
+
         public HomeScreenSectionService(IHomeScreenManager homeScreenManager,
             ILogger<HomeScreenSectionsPlugin> logger, ITranslationManager translationManager,
-            UserSectionsDataCache dataCache, IServerConfigurationManager _configurationManager)
+            UserSectionsDataCache dataCache, IServerConfigurationManager _configurationManager,
+            IUserManager userManager, ILibraryManager libraryManager)
         {
+            m_userManager = userManager;
+            m_libraryManager = libraryManager;
             m_homeScreenManager = homeScreenManager;
             m_logger = logger;
             m_translationManager = translationManager;
@@ -187,6 +194,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.Services
             }
             
             ModularHomeUserSettings? settings = m_homeScreenManager.GetUserSettings(userId);
+            HashSet<Guid> hiddenLibraryIds = HiddenLibraries.GetHiddenLibraryIds(m_userManager.GetUserById(userId));
 
             List<IHomeScreenSection> sectionTypes = m_homeScreenManager.GetSectionTypes().Where(x => settings?.EnabledSections.Contains(x.Section ?? string.Empty) ?? false).ToList();
 
@@ -254,6 +262,11 @@ namespace Jellyfin.Plugin.HomeScreenSections.Services
 
                             foreach (IHomeScreenSection sectionInstance in instances)
                             {
+                                if (IsInstanceInHiddenLibrary(sectionInstance, hiddenLibraryIds))
+                                {
+                                    continue;
+                                }
+
                                 tmpPluginSections.Add(sectionInstance);
                             }
                         }
@@ -275,6 +288,34 @@ namespace Jellyfin.Plugin.HomeScreenSections.Services
                     userSectionsData.SectionsInProgress.Remove(orderedSections.Key, out _);
                 }
             });
+        }
+
+        /// <summary>
+        /// An instance built around a library item (e.g. "Recently Added in X", "Because You Watched Y") is dropped when
+        /// that item sits in a library the user hid from their home screen.
+        /// </summary>
+        private bool IsInstanceInHiddenLibrary(IHomeScreenSection instance, IReadOnlySet<Guid> hiddenLibraryIds)
+        {
+            if (hiddenLibraryIds.Count == 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                if (instance.OriginalPayload is BaseItemDto dto && HiddenLibraries.IsHidden(dto.Id, m_libraryManager, hiddenLibraryIds))
+                {
+                    return true;
+                }
+
+                return Guid.TryParse(instance.AdditionalData, out Guid additionalId)
+                       && HiddenLibraries.IsHidden(additionalId, m_libraryManager, hiddenLibraryIds);
+            }
+            catch (Exception e)
+            {
+                m_logger.LogWarning(e, $"Could not check whether section '{instance.Section}' belongs to a hidden library.");
+                return false;
+            }
         }
 
         private HomeScreenSectionInfo SectionToInfo(IHomeScreenSection section, int configuredOrder, string? language)

@@ -92,8 +92,8 @@ public static class MiscExtensions
 
         if (user != null)
         {
-            Guid[] latestItemExcludes = user.GetPreferenceValues<Guid>(PreferenceKind.LatestItemExcludes);
-            filtered = filtered.Where(x => !latestItemExcludes.Contains(Guid.Parse(x.ItemId)));
+            HashSet<Guid> hiddenLibraryIds = HiddenLibraries.GetHiddenLibraryIds(user);
+            filtered = filtered.Where(x => !hiddenLibraryIds.Contains(Guid.Parse(x.ItemId)));
         }
 
         return filtered

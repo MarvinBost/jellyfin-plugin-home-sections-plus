@@ -8,7 +8,9 @@ using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.RecentlyAdded;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Upcoming;
 using Jellyfin.Plugin.HomeScreenSections.Library;
 using Jellyfin.Plugin.HomeScreenSections.Model.Dto;
+using Jellyfin.Plugin.HomeScreenSections.Helpers;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Querying;
 using Microsoft.AspNetCore.Http;
@@ -120,7 +122,21 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen
         {
             if (m_delegates.ContainsKey(key))
             {
-                return m_delegates[key].GetResults(payload, queryCollection);
+                QueryResult<BaseItemDto> result = m_delegates[key].GetResults(payload, queryCollection);
+
+                // Libraries the user hid from their home screen (profile > Home) must not leak through any section.
+                try
+                {
+                    IUserManager userManager = m_serviceProvider.GetRequiredService<IUserManager>();
+                    ILibraryManager libraryManager = m_serviceProvider.GetRequiredService<ILibraryManager>();
+                    result = HiddenLibraries.Filter(result, userManager.GetUserById(payload.UserId), libraryManager);
+                }
+                catch (Exception e)
+                {
+                    m_logger.LogError(e, $"Failed to filter hidden libraries out of section '{key}'.");
+                }
+
+                return result;
             }
 
             return new QueryResult<BaseItemDto>(Array.Empty<BaseItemDto>());
