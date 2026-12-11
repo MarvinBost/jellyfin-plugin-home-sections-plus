@@ -18,7 +18,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
 
         public override string? DisplayText { get; set; } = "Discover Movies";
 
-        protected override string JellyseerEndpoint => "/api/v1/discover/movies";
+        protected override string JellyseerEndpoint => "api/v1/discover/movies";
 
         public DiscoverMoviesSection(IUserManager userManager, ImageCacheService imageCacheService, IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor, ILogger<DiscoverSection> logger)
             : base(userManager, imageCacheService, httpClientFactory, httpContextAccessor, logger)

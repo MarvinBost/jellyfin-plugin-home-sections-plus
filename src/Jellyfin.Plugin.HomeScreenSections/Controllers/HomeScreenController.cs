@@ -386,7 +386,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.Controllers
             }
             
             HttpClient client = new HttpClient();
-            client.BaseAddress = new Uri(jellyseerrUrl);
+            client.BaseAddress = SeerrUserResolver.CreateBaseUri(jellyseerrUrl);
             client.DefaultRequestHeaders.Add("X-Api-Key", HomeScreenSectionsPlugin.Instance.Configuration.JellyseerrApiKey);
             
             int? jellyseerrUserId = SeerrUserResolver.FindUserId(client, user);
@@ -401,7 +401,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.Controllers
             HttpResponseMessage requestResponse;
             if (payload.MediaType == "tv")
             {
-                requestResponse = await client.PostAsync("/api/v1/request", JsonContent.Create(new JellyseerrTvShowRequestPayload
+                requestResponse = await client.PostAsync("api/v1/request", JsonContent.Create(new JellyseerrTvShowRequestPayload
                 {
                     MediaId = payload.MediaId,
                     MediaType = payload.MediaType,
@@ -410,7 +410,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.Controllers
             }
             else
             {
-                requestResponse = await client.PostAsync("/api/v1/request", JsonContent.Create(new JellyseerrRequestPayload
+                requestResponse = await client.PostAsync("api/v1/request", JsonContent.Create(new JellyseerrRequestPayload
                 {
                     MediaId = payload.MediaId,
                     MediaType = payload.MediaType

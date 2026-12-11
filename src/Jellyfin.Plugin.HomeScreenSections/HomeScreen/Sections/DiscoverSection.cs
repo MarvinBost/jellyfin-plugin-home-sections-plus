@@ -33,7 +33,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
         public string? AdditionalData { get; set; }
         public object? OriginalPayload { get; } = null;
 
-        protected virtual string JellyseerEndpoint => "/api/v1/discover/trending";
+        protected virtual string JellyseerEndpoint => "api/v1/discover/trending";
         
         public DiscoverSection(IUserManager userManager, ImageCacheService imageCacheService, IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor, ILogger<DiscoverSection> logger)
         {
@@ -82,7 +82,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
             try
             {
                 using HttpClient client = m_httpClientFactory.CreateClient();
-                client.BaseAddress = baseUri;
+                client.BaseAddress = SeerrUserResolver.CreateBaseUri(baseUri.ToString());
                 client.DefaultRequestHeaders.Add("X-Api-Key", HomeScreenSectionsPlugin.Instance.Configuration.JellyseerrApiKey);
 
                 if (SeerrUserResolver.FindUserId(client, user, cancellationToken) is not int jellyseerrUserId)

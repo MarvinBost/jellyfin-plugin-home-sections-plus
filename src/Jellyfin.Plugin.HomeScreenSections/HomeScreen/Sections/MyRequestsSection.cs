@@ -60,7 +60,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
             User? user = m_userManager.GetUserById(payload.UserId);
             
             HttpClient client = new HttpClient();
-            client.BaseAddress = new Uri(jellyseerrUrl);
+            client.BaseAddress = SeerrUserResolver.CreateBaseUri(jellyseerrUrl);
             client.DefaultRequestHeaders.Add("X-Api-Key", HomeScreenSectionsPlugin.Instance.Configuration.JellyseerrApiKey);
             
             int? jellyseerrUserId = SeerrUserResolver.FindUserId(client, user);
@@ -70,7 +70,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
                 return new QueryResult<BaseItemDto>();
             }
             
-            HttpResponseMessage requestsResponse = client.GetAsync($"/api/v1/user/{jellyseerrUserId}/requests?take=100").GetAwaiter().GetResult();
+            HttpResponseMessage requestsResponse = client.GetAsync($"api/v1/user/{jellyseerrUserId}/requests?take=100").GetAwaiter().GetResult();
 
             if (requestsResponse.IsSuccessStatusCode)
             {

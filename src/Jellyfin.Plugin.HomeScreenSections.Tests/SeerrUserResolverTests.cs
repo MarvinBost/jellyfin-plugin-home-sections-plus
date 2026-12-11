@@ -50,4 +50,13 @@ public class SeerrUserResolverTests
         Assert.Null(SeerrUserResolver.Match(new[] { SeerrUser(2, Guid.NewGuid().ToString("N"), "someone") }, user));
         Assert.Null(SeerrUserResolver.Match(Array.Empty<JObject>(), user));
     }
+
+    [Theory]
+    [InlineData("https://host.example/user/seerr", "https://host.example/user/seerr/api/v1/user")]
+    [InlineData("https://host.example/user/seerr/", "https://host.example/user/seerr/api/v1/user")]
+    [InlineData("http://localhost:5055", "http://localhost:5055/api/v1/user")]
+    public void Keeps_the_sub_path_of_the_Seerr_address(string configured, string expected)
+    {
+        Assert.Equal(expected, new Uri(SeerrUserResolver.CreateBaseUri(configured), "api/v1/user").ToString());
+    }
 }

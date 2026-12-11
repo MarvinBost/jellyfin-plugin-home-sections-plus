@@ -15,8 +15,18 @@ public static class SeerrUserResolver
     public static int? FindUserId(HttpClient client, User user, CancellationToken cancellationToken = default)
     {
         // The search narrows things down on big servers; listing everyone covers usernames that differ in Seerr.
-        return Match(GetUsers(client, $"/api/v1/user?take=100&q={Uri.EscapeDataString(user.Username)}", cancellationToken), user)
-               ?? Match(GetUsers(client, "/api/v1/user?take=1000", cancellationToken), user);
+        return Match(GetUsers(client, $"api/v1/user?take=100&q={Uri.EscapeDataString(user.Username)}", cancellationToken), user)
+               ?? Match(GetUsers(client, "api/v1/user?take=1000", cancellationToken), user);
+    }
+
+    /// <summary>
+    /// Base address for the Seerr client. It always ends with a slash and the API paths are relative ("api/v1/..."),
+    /// so a Seerr served under a sub-path (https://host/user/seerr, common on seedboxes) keeps that path.
+    /// </summary>
+    public static Uri CreateBaseUri(string url)
+    {
+        string trimmed = url.Trim();
+        return new Uri(trimmed.EndsWith('/') ? trimmed : trimmed + "/", UriKind.Absolute);
     }
 
     public static int? Match(IEnumerable<JObject> seerrUsers, User user)
