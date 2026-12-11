@@ -71,6 +71,12 @@ namespace Jellyfin.Plugin.HomeScreenSections.Library
         public string? AdditionalContent { get; set; } = null;
         
         public bool TranslateAdditionalContent { get; set; } = false;
+
+        /// <summary>
+        /// Translation key to use instead of the section id, for sections whose instances need different wordings
+        /// (e.g. "More from {0}" for a studio vs. a TV network).
+        /// </summary>
+        public string? KeyOverride { get; set; } = null;
     }
 
     public class HomeScreenSectionInfo

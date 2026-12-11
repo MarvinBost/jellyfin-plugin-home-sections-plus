@@ -328,7 +328,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.Services
             if (info.DisplayText != null)
             {
                 // Fallback to system default language if there's no language provided.
-                string? translatedResult = m_translationManager.Translate(info.Section!, language?.Trim() ?? m_configurationManager.Configuration.UICulture, info.DisplayText, section.TranslationMetadata);
+                string? translatedResult = m_translationManager.Translate(section.TranslationMetadata?.KeyOverride ?? info.Section!, language?.Trim() ?? m_configurationManager.Configuration.UICulture, info.DisplayText, section.TranslationMetadata);
 
                 info.DisplayText = translatedResult;
             }

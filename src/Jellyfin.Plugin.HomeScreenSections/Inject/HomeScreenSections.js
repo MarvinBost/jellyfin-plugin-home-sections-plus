@@ -1,5 +1,10 @@
 'use strict';
 
+function hssIsFrench() {
+    var lang = (document.documentElement.lang || navigator.language || '').toLowerCase();
+    return lang.indexOf('fr') === 0;
+}
+
 if (typeof HomeScreenSectionsHandler == 'undefined') {
     const HomeScreenSectionsHandler = {
         init: function() {
@@ -35,14 +40,14 @@ if (typeof HomeScreenSectionsHandler == 'undefined') {
                 dataType: 'json'
             }).then(function(response) {
                 if (response.errors && response.errors.length > 0) {
-                    Dashboard.alert("Item request failed. Check browser logs for details.");
+                    Dashboard.alert(hssIsFrench() ? "La demande a échoué. Consultez la console du navigateur pour plus de détails." : "Item request failed. Check browser logs for details.");
                     console.error("Item request failed. Response including errors:");
                     console.error(response);
                 } else {
-                    Dashboard.alert("Item successfully requested");
+                    Dashboard.alert(hssIsFrench() ? "Demande envoyée" : "Item successfully requested");
                 }
             }, function(error) {
-                Dashboard.alert("Item request failed");
+                Dashboard.alert(hssIsFrench() ? "La demande a échoué" : "Item request failed");
             })
         }
     };

@@ -79,6 +79,12 @@ namespace Jellyfin.Plugin.HomeScreenSections.Controllers
                         item.AdminTranslationKey ?? item.Section!, (language ?? "en").Trim(), item.DisplayText, section.TranslationMetadata, preferKey: item.AdminTranslationKey != null);
                 }
 
+                if (!string.IsNullOrEmpty(item.AdminDescription) && item.Section != null)
+                {
+                    item.AdminDescription = m_translationManager.Translate(
+                        $"AdminDesc_{item.Section}", (language ?? "en").Trim(), item.AdminDescription, preferKey: true);
+                }
+
                 items.Add(item);
             }
 

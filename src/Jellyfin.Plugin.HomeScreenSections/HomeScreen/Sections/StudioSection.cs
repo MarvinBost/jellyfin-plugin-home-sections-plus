@@ -19,7 +19,7 @@ public class StudioSection : IHomeScreenSection
 {
     public string? Section => "Studio";
     public string? DisplayText { get; set; } = "By Studio/Network";
-    public string? AdminDescription => "More content from a studio or network the user watches a lot of (e.g. \"More from Studio - Warner Bros. Pictures\" or \"More from Network - HBO\"). Each user sees a different studio, chosen by their own watch history.";
+    public string? AdminDescription => "More content from a studio or network the user watches a lot of (e.g. \"More from Warner Bros. Pictures\" or \"More from HBO\"). Each user sees a different studio, chosen by their own watch history.";
     public int? Limit => 3;
     public string? Route { get; private set; }
     public string? AdditionalData { get; set; }
@@ -168,14 +168,19 @@ public class StudioSection : IHomeScreenSection
 
             Studio? studioItem = m_libraryManager.GetStudio(selectedStudio.Value.Studio);
 
-            string kind = selectedStudio.Value.IsNetwork ? "Network" : "Studio";
-
             yield return new StudioSection(m_userManager, m_libraryManager, m_userDataManager, m_dtoService, m_statsCache)
             {
                 AdditionalData = selectedStudio.Value.Studio,
                 Route = studioItem != null ? "originalpayload" : null,
                 OriginalPayload = studioItem != null ? m_dtoService.GetBaseItemDto(studioItem, new DtoOptions(), user) : null,
-                DisplayText = $"More from {kind} - {selectedStudio.Value.Studio}"
+                DisplayText = $"More from {selectedStudio.Value.Studio}",
+                TranslationMetadata = new TranslationMetadata
+                {
+                    Type = TranslationType.Pattern,
+                    AdditionalContent = selectedStudio.Value.Studio,
+                    TranslateAdditionalContent = false,
+                    KeyOverride = selectedStudio.Value.IsNetwork ? "StudioSection_Network" : "StudioSection_Studio"
+                }
             };
         }
     }

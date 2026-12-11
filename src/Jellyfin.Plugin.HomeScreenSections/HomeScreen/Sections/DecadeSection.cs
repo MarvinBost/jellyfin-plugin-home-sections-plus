@@ -187,7 +187,8 @@ public class DecadeSection : IHomeScreenSection
                 TranslationMetadata = new TranslationMetadata
                 {
                     Type = TranslationType.Pattern,
-                    AdditionalContent = $"{selectedDecade}s",
+                    // The bare year, so each language can word it ("the 1990s", "les années 1990").
+                    AdditionalContent = selectedDecade.ToString(),
                     TranslateAdditionalContent = false
                 }
             };
