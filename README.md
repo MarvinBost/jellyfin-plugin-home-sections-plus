@@ -133,7 +133,7 @@ The sections that are new for this plugin (and most likely the reason you would 
 
 Download `HomeScreenSectionsPlus_<version>.zip` from the [releases](https://github.com/MarvinBost/jellyfin-plugin-home-sections-plus/releases), extract it into a `HomeScreenSectionsPlus` folder inside Jellyfin's `plugins` folder, then restart Jellyfin.
 
-To build it (requires the .NET 10 SDK), run `.\build.ps1` on Windows: the plugin folder and its zip, with a `meta.json`, end up in `dist\`. Publishing a release is done by pushing a tag such as `v3.1.1.0`: GitHub Actions tests, builds, attaches the zip to the release and adds the version to `manifest.json`.
+To build it (requires the .NET 10 SDK), run `.\build.ps1` on Windows: the plugin folder and its zip, with a `meta.json`, end up in `dist\`. Releases are automatic: every push to `main` is versioned from its commit messages (`feat:` minor, `fix:` patch, `release:` major, see [AGENTS.md](AGENTS.md)), and GitHub Actions tests, builds, publishes the release and keeps the version in sync in the DLL, the tag, the project file and `manifest.json`. Enable the commit message check once with `git config core.hooksPath .githooks`.
 
 </details>
 

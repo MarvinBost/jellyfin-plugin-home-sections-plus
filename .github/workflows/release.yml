@@ -1,71 +1,95 @@
-# Push a tag like v3.1.1.0 to publish a version: tests, builds, attaches the zip to a GitHub release and adds the
-# version to manifest.json, the plugin repository Jellyfin reads. The tag's message becomes the changelog:
-#   git tag -a v3.1.1.0 -m "What changed"
-#   git push origin v3.1.1.0
+# Releases automatically on every push to main, versioned from the commit messages since the last release
+# (Conventional Commits, see AGENTS.md):
+#   release: / feat!: / BREAKING CHANGE  -> major    feat: -> minor    fix: / perf: -> patch    others -> no release
+# It tests, builds with that version (DLL included), publishes the GitHub release and tag, then commits the new
+# version to the project file and manifest.json (the plugin repository Jellyfin reads).
+# Raising <Version> in the project file above the last release forces that exact version.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 env:
   JELLYFIN_VERSION: '12.2.0'
+  PROJECT: src/Jellyfin.Plugin.HomeScreenSections/Jellyfin.Plugin.HomeScreenSections.csproj
 
 jobs:
   release:
+    # The workflow's own version commit must not start another release.
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test the versioning script
+        run: node --test .github/scripts/next-version.test.mjs
+
+      - name: Work out the next version
+        id: next
+        run: |
+          LAST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+          if [ -n "$LAST_TAG" ]; then RANGE="$LAST_TAG..HEAD"; else RANGE="HEAD"; fi
+          git log "$RANGE" --no-merges --format='%B%n---commit---' > commits.txt
+          PROJECT_VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$PROJECT" | head -n 1)"
+          RESULT="$(node .github/scripts/next-version.mjs "${LAST_TAG#v}" "$PROJECT_VERSION" commits.txt)"
+          echo "Last release: ${LAST_TAG:-none}, project: $PROJECT_VERSION -> $RESULT"
+          echo "release=$(echo "$RESULT" | jq -r .release)" >> "$GITHUB_OUTPUT"
+          echo "version=$(echo "$RESULT" | jq -r .version)" >> "$GITHUB_OUTPUT"
+          { echo 'changelog<<CHANGELOG_EOF'; echo "$RESULT" | jq -r .changelog; echo 'CHANGELOG_EOF'; } >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-dotnet@v4
+        if: steps.next.outputs.release == 'true'
         with:
           dotnet-version: '10.0.x'
 
-      - name: Read version and changelog
-        id: meta
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "The tag must look like v1.2.3.4, got $GITHUB_REF_NAME" >&2
-            exit 1
-          fi
-          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
-          CHANGELOG="$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/^-----BEGIN PGP/,$d')"
-          [ -n "$CHANGELOG" ] || CHANGELOG="Version $VERSION"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          { echo 'changelog<<EOF'; echo "$CHANGELOG"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
-
       - name: Test
+        if: steps.next.outputs.release == 'true'
         run: dotnet test src/Jellyfin.Plugin.HomeScreenSections.Tests -c Release -p:JellyfinVersion=$JELLYFIN_VERSION
 
       - name: Build
+        if: steps.next.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
         run: |
-          dotnet publish src/Jellyfin.Plugin.HomeScreenSections/Jellyfin.Plugin.HomeScreenSections.csproj -c Release -o publish \
-            -p:JellyfinVersion=$JELLYFIN_VERSION -p:Version=${{ steps.meta.outputs.version }}
-          ZIP="HomeScreenSectionsPlus_${{ steps.meta.outputs.version }}.zip"
+          dotnet publish "$PROJECT" -c Release -o publish -p:JellyfinVersion=$JELLYFIN_VERSION -p:Version=$VERSION
+          ZIP="HomeScreenSectionsPlus_$VERSION.zip"
           (cd publish && zip -j "../$ZIP" Jellyfin.Plugin.HomeScreenSections.dll Jellyfin.Plugin.HomeScreenSections.pdb Jellyfin.Plugin.HomeScreenSections.deps.json logo.png)
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
           echo "CHECKSUM=$(md5sum "$ZIP" | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
-      - name: Create the GitHub release
+      - name: Publish the GitHub release
+        if: steps.next.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          CHANGELOG: ${{ steps.meta.outputs.changelog }}
-        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --notes "$CHANGELOG"
+          VERSION: ${{ steps.next.outputs.version }}
+          CHANGELOG: ${{ steps.next.outputs.changelog }}
+        run: gh release create "v$VERSION" "$ZIP" --target "$GITHUB_SHA" --title "v$VERSION" --notes "$CHANGELOG"
 
-      - name: Add the version to manifest.json
+      - name: Commit the version to the project file and manifest.json
+        if: steps.next.outputs.release == 'true'
         env:
-          CHANGELOG: ${{ steps.meta.outputs.changelog }}
-          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION: ${{ steps.next.outputs.version }}
+          CHANGELOG: ${{ steps.next.outputs.changelog }}
         run: |
-          git checkout main
-          git pull --ff-only
-          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${ZIP}"
+          git fetch origin main
+          git checkout -B main origin/main
+          sed -i "s:<Version>[^<]*</Version>:<Version>$VERSION</Version>:" "$PROJECT"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/${ZIP}"
           jq --arg version "$VERSION" \
              --arg changelog "$CHANGELOG" \
              --arg abi "${JELLYFIN_VERSION}.0" \
@@ -78,6 +102,6 @@ jobs:
           mv manifest.tmp manifest.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json
-          git commit -m "Release $GITHUB_REF_NAME: update manifest.json"
+          git add manifest.json "$PROJECT"
+          git commit -m "chore(release): v$VERSION"
           git push origin main

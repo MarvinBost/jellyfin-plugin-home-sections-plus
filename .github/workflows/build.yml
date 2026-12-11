@@ -12,6 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test the versioning script
+        run: node --test .github/scripts/next-version.test.mjs
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'

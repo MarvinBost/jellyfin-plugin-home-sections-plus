@@ -1,0 +1,31 @@
+#!/bin/sh
+# Checks the commit message follows Conventional Commits: the release workflow reads it to version the plugin.
+# Enable once per clone:  git config core.hooksPath .githooks
+#
+#   release: ...      -> major release   (feat!: / BREAKING CHANGE: too)
+#   feat: ...         -> minor release
+#   fix: / perf: ...  -> patch release
+#   docs: chore: refactor: test: ci: style: build: revert: -> no release
+
+header=$(grep -v '^#' "$1" | sed -n '/./{p;q;}')
+
+case "$header" in
+    Merge\ *|Revert\ *|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+if printf '%s\n' "$header" | grep -Eq '^(release|feat|fix|perf|docs|chore|refactor|test|ci|style|build|revert)(\([a-z0-9._/-]+\))?!?: .+'; then
+    exit 0
+fi
+
+cat >&2 <<'MSG'
+Message de commit refusé : il doit suivre Conventional Commits, la release en dépend.
+
+    feat: ajoute la section X          -> version mineure (3.1.0.0 -> 3.2.0.0)
+    fix(top10): corrige les chiffres   -> correctif       (3.1.0.0 -> 3.1.1.0)
+    release: refonte de l'accueil      -> majeure         (3.1.0.0 -> 4.0.0.0)
+    docs: / chore: / refactor: / test: / ci: / style: / build: -> pas de release
+
+Voir AGENTS.md.
+MSG
+printf '\nReçu : %s\n' "$header" >&2
+exit 1
